@@ -19,6 +19,20 @@ end
 -- Expose the manager's Lua module to require().
 vim.opt.rtp:prepend(lazypath)
 
+-- Neovim can ship its parsers in a library directory immediately after $VIMRUNTIME.
+-- Remember that directory before lazy.nvim rebuilds the runtime path.
+local runtime_paths = vim.opt.rtp:get()
+local bundled_parser_paths = {}
+for index, path in ipairs(runtime_paths) do
+  if path == vim.env.VIMRUNTIME then
+    local library_path = runtime_paths[index + 1]
+    if library_path and vim.uv.fs_stat(library_path .. "/parser") then
+      bundled_parser_paths = { library_path }
+    end
+    break
+  end
+end
+
 require("lazy").setup({
   -- Explicit imports keep the list limited to features selected by the user.
   spec = {
@@ -27,8 +41,10 @@ require("lazy").setup({
     { import = "plugins.lint" }, -- Flake8 diagnostics for Python through nvim-lint.
     { import = "plugins.completion" }, -- Automatic suggestions and session-wide toggle.
     { import = "plugins.treesitter" }, -- Syntax-aware highlighting for Python and Lua.
+    { import = "plugins.markdown" }, -- In-buffer Markdown preview on request.
     { import = "plugins.oil" }, -- Browse directories and edit file names as a buffer.
     { import = "plugins.gitsigns" }, -- Git change markers and per-hunk actions.
+    { import = "plugins.gitgraph" }, -- Browse Git branches and merges on demand.
     { import = "plugins.which-key" }, -- Discover shortcuts in a popup after pausing.
     { import = "plugins.explorer" }, -- Project file sidebar with Snacks' bundled picker.
     { import = "plugins.icons" }, -- File/folder icons, loaded as a Snacks dependency.
@@ -58,4 +74,7 @@ require("lazy").setup({
 
   -- No selected plugin needs LuaRocks; avoid its additional toolchain.
   rocks = { enabled = false },
+
+  -- Keep bundled parsers discoverable on systems with an architecture-specific library path.
+  performance = { rtp = { paths = bundled_parser_paths } },
 })

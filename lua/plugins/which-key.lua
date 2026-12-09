@@ -39,6 +39,8 @@ return {
           { "<leader>s", group = "Search / replace", mode = "n" },
           -- Label manual linting and the completion on/off switch.
           { "<leader>c", group = "Code", mode = "n" },
+          -- Label the preview shortcut when it is mapped in a Markdown buffer.
+          { "<leader>m", group = "Markdown", mode = "n" },
           -- Label Git actions in normal and visual modes; actions remain buffer-local.
           { "<leader>h", group = "Git hunks", mode = { "n", "x" } },
           -- Label the selected appearance control without creating another action.

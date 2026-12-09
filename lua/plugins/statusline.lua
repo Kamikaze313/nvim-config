@@ -1,4 +1,4 @@
--- lualine: an icon-based mode indicator, filename, and cursor position.
+-- lualine shows the mode, Git branch and changes, and details about the focused buffer.
 -- Controls, Nerd Font requirements, customization, and removal: docs/statusline.md.
 -- Translate lualine's mode names rather than raw keys so mode variants stay covered.
 local mode_icons = {
@@ -39,7 +39,7 @@ return {
         globalstatus = true,
         -- Angled edges on the left/right colored sections give the Powerline look.
         section_separators = { left = "", right = "" },
-        -- The minimal sections need no extra dividers between individual components.
+        -- Separate components using their built-in padding.
         component_separators = "",
       },
       sections = {
@@ -53,10 +53,37 @@ return {
             end,
           },
         },
-        lualine_b = {}, -- Keep the requested bar compact without default Git/diagnostic counts.
+        lualine_b = {
+          "branch", -- Identify the current file's Git branch or detached commit.
+          {
+            "diff", -- Show added, changed, and removed line counts for the current file.
+            source = function()
+              -- Reuse Gitsigns' buffer counts so unsaved edits appear in the bar.
+              local status = vim.b.gitsigns_status_dict
+              if status then
+                return { added = status.added, modified = status.changed, removed = status.removed }
+              end
+            end,
+          },
+          {
+            "diagnostics", -- Show nonzero diagnostic counts by severity.
+            sources = { "nvim_diagnostic" }, -- Include LSP and lint diagnostics from Neovim.
+            icons_enabled = false, -- Use short text labels for each severity.
+          },
+        },
         lualine_c = { "filename" }, -- Show the basename with built-in [+] modified/[-] readonly markers.
-        lualine_x = {}, -- Omit the default encoding, file-format, and file-type labels.
-        lualine_y = {}, -- Omit the percentage so cursor position is the only right-side detail.
+        lualine_x = {
+          "encoding", -- Show the file's text encoding when set.
+          {
+            "fileformat", -- Identify the buffer's line endings.
+            symbols = { unix = "LF", dos = "CRLF", mac = "CR" }, -- Label the actual line endings.
+          },
+          {
+            "filetype", -- Identify the detected buffer type, such as lua or markdown.
+            icons_enabled = false, -- Display the filetype as text using lualine alone.
+          },
+        },
+        lualine_y = { "progress" }, -- Show how far the cursor is through the file.
         lualine_z = { "location" }, -- Show line:column in the colored section on the right.
       },
     },

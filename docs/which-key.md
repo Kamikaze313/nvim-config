@@ -8,6 +8,8 @@ The **Search / replace** group at **Space s** lists **r** for the current file
 and **R** for the project; see the [replacement guide](replace.md).
 The **Code** group at **Space c** includes **l** for manual Python linting and
 **c** to enable/disable completion for the session.
+In a Markdown buffer, **Space m** opens the **Markdown** group with **p** to
+toggle the preview. See the [Markdown guide](markdown.md).
 
 ## Brief usage
 
@@ -38,6 +40,7 @@ controls; **n** means normal mode and **x** means visual selection mode.
 | n | `Space f`, then pause | Show the existing Telescope search shortcuts. |
 | n | `Space s`, then pause | Show current-file and project find/replace shortcuts. |
 | n | `Space c`, then pause | Show manual Python linting and the completion toggle. |
+| n, Markdown buffer | `Space m`, then pause | Show the Markdown preview toggle. |
 | n, x; Gitsigns attached | `Space h`, then pause | Show Git hunk actions available in the current mode. |
 | Popup | Displayed next key | Continue the shortcut or execute its action. |
 | Popup | `Esc` | Cancel and dismiss hints. |
@@ -82,6 +85,7 @@ by `lua/config/lazy.lua`.
 | `spec` Find group | `<leader>f`, normal mode | Label the existing Telescope shortcuts. |
 | `spec` Search / replace group | `<leader>s`, normal mode | Label grug-far's current-file/project shortcuts. |
 | `spec` Code group | `<leader>c`, normal mode | Label Flake8 and the completion toggle. |
+| `spec` Markdown group | `<leader>m`, normal mode | Label the buffer-local Markdown preview toggle. |
 | `spec` Git hunks group | `<leader>h`, normal and visual modes | Label existing buffer-local Gitsigns actions. |
 | `spec` Appearance group | `<leader>u`, normal mode | Label the selected colorscheme menu shortcut. |
 

@@ -1,4 +1,17 @@
--- Automatic editor actions belong here; usage and removal: docs/command-line.md.
+-- Automatic editor actions; usage and removal: docs/clipboard.md and docs/command-line.md.
+vim.api.nvim_create_autocmd("TextYankPost", {
+  -- Keep one callback when this module is reloaded, rather than stacking flashes.
+  group = vim.api.nvim_create_augroup("HighlightYank", { clear = true }),
+  callback = function()
+    -- The native helper highlights yanks, including visual selections, and ignores deletes.
+    vim.hl.on_yank({
+      higroup = "IncSearch", -- Use the selected theme's contrasting search color for copied text.
+      timeout = 200, -- Clear the flash after 200 ms so it confirms the copy without lingering.
+    })
+  end,
+  desc = "Briefly highlight copied text after a yank",
+})
+
 vim.api.nvim_create_autocmd("CmdlineLeave", {
   -- Own this action so reloading the configuration does not duplicate callbacks.
   group = vim.api.nvim_create_augroup("ClearQuitCommand", { clear = true }),

@@ -11,6 +11,52 @@ has its own terminal color theme; selecting Everforest, Ayu, Vague, or Embark he
 colors rather than the shell's palette. Neovim GUI clients can instead support
 `guifont`, but that setting does not change the font of terminal Neovim.
 
+## Absolute line numbers
+
+File windows show absolute line numbers on the left automatically at startup,
+with a vertical accent **▎** just to the right of the current number. The bar
+moves with the cursor and follows the selected colorscheme's `CursorLineNr`
+highlight; this is the requested separator style. Other lines reserve the same
+space so the code stays aligned. Wrapped continuations and virtual lines do not
+repeat the bar. Built-in fold, Git, and diagnostic signs remain available.
+
+`lua/config/options.lua` sets `vim.opt.number = true` to show the gutter and
+`vim.opt.relativenumber = false` to keep every label an absolute file position.
+`cursorline = true` with `cursorlineopt = "number"` highlights only the current
+number and keeps its gutter refreshed as the cursor moves. `statuscolumn`
+renders folds (`%C`), signs (`%s`), right-aligned numbers (`%=%l`), and a
+`CursorLineNr`-colored bar only on the current real line while numbering is
+enabled. `%*` resets highlighting after the bar.
+This uses built-in Neovim 0.9+ settings and needs no new plugin, external tool,
+or special font; Neovim 0.12.0-dev is installed. Plugin panels may apply their
+own window settings, and windows without numbers do not get the accent.
+
+For example, open `nvim README.md`, then type **25G** in normal mode to jump
+to line 25. Use **j/k** to move; the labels stay tied to the file's line positions
+and the vertical accent moves beside the current number.
+There is no separate panel to open or close; **:q** closes the file normally.
+No custom shortcuts are added.
+
+| Mode / command | Effect |
+| --- | --- |
+| Normal: `25G` | Built-in motion: jump to absolute line 25. |
+| `:25` | Built-in command: jump to line 25. |
+| `:setlocal nonumber norelativenumber` | Hide numbers in the current window. |
+| `:setlocal number norelativenumber` | Restore absolute numbers in the current window. |
+| `:setlocal statuscolumn= nocursorline` | Remove the accent and current-number highlight in this window, retaining native numbers. |
+| `:help 'number'` / `:help 'relativenumber'` | Read the built-in option help; close with `:q`. |
+| `:help 'statuscolumn'` | Read about native gutter formatting; close with `:q`. |
+
+To disable numbering permanently, change `vim.opt.number` to `false` in
+`lua/config/options.lua`, leave `relativenumber = false`, and restart Neovim.
+To keep plain absolute numbers permanently, remove the `statuscolumn` block
+and both `cursorline` settings from that file, then restart.
+
+Validation passed for startup and actual screen rendering: the bar follows
+cursor movement, stays off wrapped/virtual lines, preserves signs, uses the
+current-number highlight in all eight selected theme choices, hides with
+`nonumber`, and works in new splits. Checks used isolated state/cache directories.
+
 ## Switch themes
 
 In normal mode, press **Space u c** or run **:Theme**. Neovim's built-in menu

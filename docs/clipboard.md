@@ -18,6 +18,37 @@ The `*` register remains the separate primary selection, commonly used for
 middle-click paste; `"*p` reads that selection explicitly when supported.
 Explicit named registers still work, for example `"ay` and `"ap`.
 
+## Highlight copied text
+
+After a yank, copied text briefly flashes in the selected theme's `IncSearch`
+color and clears automatically after **200 ms**. This uses Neovim's built-in
+`vim.hl.on_yank` helper; it needs no plugin, font, or external tool. The installed
+Neovim 0.12.0-dev provides this API. Highlighting also works with internal named
+registers, independently of the desktop clipboard provider.
+
+`lua/config/autocmds.lua` registers a `TextYankPost` callback in the
+`HighlightYank` group. `clear = true` prevents duplicate callbacks when reloaded.
+The helper uses `higroup = "IncSearch"` for a contrasting theme color and
+`timeout = 200` for the flash duration. Native defaults include visual yanks
+and skip macro playback; deletes and changes are ignored by the helper.
+
+For example, open `nvim README.md` and press **yy** in normal mode: the copied
+line flashes. Use **yiw** to copy and highlight just the word under the cursor,
+or **v**, motions, then **y** to copy a visual selection and return to normal
+mode. **Esc** cancels a selection. There is no panel or new shortcut; the flash
+closes itself, and **:q** closes the file normally.
+
+Run **:autocmd HighlightYank** to inspect the automatic action or
+**:help vim.hl.on_yank()** to read the native helper's documentation; close help
+with **:q**. **:autocmd! HighlightYank** disables highlighting for this session.
+To disable it permanently, remove the `TextYankPost` block for `HighlightYank`
+from `lua/config/autocmds.lua` and restart Neovim. Edit its `timeout` to adjust
+the duration or `higroup` to use another highlight group.
+
+Validation passed for startup, line/word/visual yank ranges, automatic clearing,
+successive yanks, delete exclusion, and reload without duplicate callbacks.
+Checks used isolated state/cache directories and a named internal register.
+
 ## Required dependencies
 
 This device runs EndeavourOS on Wayland. `wl-copy` and `wl-paste` from

@@ -8,14 +8,14 @@ choose individually. No LazyVim distribution or feature bundle is imported.
 `init.lua` loads `lua/config/lazy.lua` after the editor configuration modules.
 The manager exposes `:Lazy` and manages installation, updates, version records,
 dependencies, and plugin loading. The `spec` table explicitly imports
-`plugins.telescope`, `plugins.replace`, `plugins.lint`, `plugins.completion`, `plugins.treesitter`,
-`plugins.oil`, `plugins.gitsigns`, `plugins.which-key`,
+`plugins.telescope`, `plugins.replace`, `plugins.lint`, `plugins.completion`, `plugins.treesitter`, `plugins.markdown`,
+`plugins.oil`, `plugins.gitsigns`, `plugins.gitgraph`, `plugins.which-key`,
 `plugins.explorer`, `plugins.icons`, `plugins.statusline`, `plugins.command-line`, `plugins.everforest`, `plugins.ayu`, `plugins.vague`, `plugins.embark`, and `plugins.pairs`.
 The manager currently lists itself, Telescope, Telescope's required helper plenary,
-Oil, Gitsigns, which-key, Snacks (Explorer with its bundled picker), Everforest, Ayu, Vague, Embark,
-grug-far, nvim-lint, blink.cmp, nvim-treesitter, lualine, Noice with its required Nui helper, and the standalone mini.pairs and mini.icons plugins.
+Oil, Gitsigns, GitGraph, which-key, Snacks (Explorer with its bundled picker), Everforest, Ayu, Vague, Embark,
+grug-far, nvim-lint, blink.cmp, nvim-treesitter, render-markdown.nvim, lualine, Noice with its required Nui helper, and the standalone mini.pairs and mini.icons plugins.
 See the [Telescope usage guide](telescope.md), [Oil usage guide](oil.md),
-[Gitsigns usage guide](gitsigns.md), [which-key usage guide](which-key.md), and
+[Gitsigns usage guide](gitsigns.md), [GitGraph usage guide](gitgraph.md), [which-key usage guide](which-key.md), and
 [Explorer usage guide](explorer.md), [icon guide](icons.md), and [pairing usage guide](pairs.md).
 Theme selection and terminal fonts are covered in the [appearance guide](appearance.md).
 Mode icons and the theme-following bottom bar are covered in the [statusline guide](statusline.md).
@@ -24,6 +24,7 @@ Visual find/replace is covered in the [replacement guide](replace.md).
 Python's Flake8 and native Pyright setup is covered in the [Python guide](python.md).
 Automatic completion and its session toggle are covered in the [completion guide](completion.md).
 Python/Lua syntax highlighting and parser installation are covered in the [Tree-sitter guide](treesitter.md).
+The buffer-local preview controls are covered in the [Markdown guide](markdown.md).
 
 Dependencies: Neovim with LuaJIT and Git. The existing manager checkout was
 copied into the new plugin directory; no download was needed. On a fresh machine,
@@ -38,13 +39,14 @@ returns to the editor instead of exiting it.
 | `plugin_root` | `stdpath("data") .. "/lazy-selected"` | Directory for this rebuild's manager and selected plugins. |
 | `lazypath` | `plugin_root .. "/lazy.nvim"` | Load the manager's separate checkout, or bootstrap it there when absent. |
 | `rtp:prepend(lazypath)` | Manager directory first in the runtime path | Make its Lua module available. |
-| `spec` | Explicit imports of `plugins.telescope`, `plugins.replace`, `plugins.lint`, `plugins.completion`, `plugins.treesitter`, `plugins.oil`, `plugins.gitsigns`, `plugins.which-key`, `plugins.explorer`, `plugins.icons`, `plugins.statusline`, `plugins.command-line`, `plugins.everforest`, `plugins.ayu`, `plugins.vague`, `plugins.embark`, and `plugins.pairs` | Load only the selected feature specifications. |
+| `spec` | Explicit imports of `plugins.telescope`, `plugins.replace`, `plugins.lint`, `plugins.completion`, `plugins.treesitter`, `plugins.markdown`, `plugins.oil`, `plugins.gitsigns`, `plugins.gitgraph`, `plugins.which-key`, `plugins.explorer`, `plugins.icons`, `plugins.statusline`, `plugins.command-line`, `plugins.everforest`, `plugins.ayu`, `plugins.vague`, `plugins.embark`, and `plugins.pairs` | Load only the selected feature specifications. |
 | `root` | `stdpath("data") .. "/lazy-selected"` | Keep the rebuild's plugins separate from previous plugin installations. |
 | `local_spec` | `false` | Prevent project `.lazy.lua` files from extending the selected plugin list. |
 | `install.missing` | `false` | Install declared plugins explicitly, not during normal startup. |
 | `checker.enabled` | `false` | No background update checks. |
 | `change_detection.enabled` | `false` | No automatic plugin-spec reloading or config-change notifications; restart after edits. |
 | `rocks.enabled` | `false` | No LuaRocks/toolchain setup unless a future selected plugin requires it. |
+| `performance.rtp.paths` | Neovim's separate bundled parser directory, when present | Keep the shipped Markdown parsers discoverable after lazy.nvim rebuilds the runtime path. |
 
 Other manager options use upstream defaults. In particular, version records
 live in `~/.config/nvim/lazy-lock.json`. The manager adjusts runtime/package
@@ -55,6 +57,7 @@ Telescope loads on first use. Oil loads at startup, as recommended upstream,
 so directory buffers work correctly even when passed on Neovim's command line.
 Gitsigns loads on `BufReadPre`, `BufNewFile`, or an explicit `:Gitsigns` command;
 it automatically attaches to eligible Git-tracked files.
+GitGraph loads on `Space g g` and draws the working directory's commit graph.
 Which-key loads on `VeryLazy` just after startup, or on `:WhichKey`, to display
 shortcut hints from the existing mappings.
 Snacks is set up early at startup as recommended upstream, with only Explorer
@@ -101,6 +104,8 @@ already-installed selected parsers. First-time installation uses
 `:TSInstall python lua`; wait for completion before restarting. No parsers are
 downloaded at ordinary startup or when opening files. Parsers and queries are
 stored in `~/.local/share/nvim/treesitter-selected/`, preserving the old site data.
+render-markdown.nvim loads on the Markdown filetype. Preview starts off in each
+buffer and toggles on `Space m p`, using Neovim's bundled Markdown parsers.
 
 The manager itself does not configure editing shortcuts, a theme, completion, language
 servers, a dashboard, or formatting. No custom keymap opens its interface; use

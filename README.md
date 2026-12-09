@@ -6,27 +6,31 @@ before selection, then installed and documented after selection.
 ## Current state
 
 - Neovim with LuaJIT and lazy.nvim selected only as a plugin manager.
+- Absolute line numbers appear on the left, with a colored vertical accent beside the current number, using built-in settings and no new plugin. Use `25G` in normal mode to jump to line 25; see the [line-number guide](docs/appearance.md#absolute-line-numbers).
+- Copied text flashes for 200 ms after a yank, using Neovim's built-in highlight helper and the selected theme's search color. Try `yy` or `yiw`; see the [yank-highlight guide](docs/clipboard.md#highlight-copied-text).
 - Telescope provides file and text search, with plenary as its required helper.
 - grug-far provides visual find/replace on `Space s r` (current file) and `Space s R` (project), using installed ripgrep.
 - Python uses Pyright through native LSP for type checks/navigation, plus Flake8 through nvim-lint for code/style diagnostics.
 - blink.cmp offers automatic LSP, path, and buffer-word suggestions with documentation; Enter accepts the highlighted suggestion, and `Space c c` toggles completion for the session.
 - nvim-treesitter adds structure-aware highlighting for Python and Lua, using their compiled language parsers.
+- render-markdown.nvim previews headings, tables, and checkboxes in the current Markdown buffer on `Space m p`. Files open as source. See the [Markdown guide](docs/markdown.md).
 - Oil provides directory browsing and file operations, with no plugin dependencies.
 - Snacks Explorer provides a left file sidebar on `Space e`, using its bundled picker and installed fd/Git.
 - mini.icons supplies Explorer's file/folder icons and grug-far's result file icons; Nerd Fonts 3+ glyph support is required (already configured in Kitty).
-- lualine supplies a single bottom statusline with mode icons, angled separators, filename, and line:column; it uses the existing Nerd Font and needs no helper plugin. See the [statusline guide](docs/statusline.md).
+- lualine shows the Git branch, Gitsigns line counts, and buffer diagnostics in the bottom statusline, alongside the mode icon, filename, file details, and cursor position. See the [statusline guide](docs/statusline.md).
 - Pressing `:` opens Noice's top-center command input with an automatic Blink suggestion dropdown; Nui is its required rendering helper. Enter runs exactly what you typed unless you select a suggestion with the arrow keys; then Enter accepts and runs that suggestion. Esc closes it. See the [command-line guide](docs/command-line.md).
 - Gitsigns shows Git changes beside lines and provides hunk actions; it requires Git only.
+- GitGraph loads on `Space g g` to show branches, merges, and tags from the working directory's Git repository. It uses the existing Git executable. See the [GitGraph guide](docs/gitgraph.md).
 - Which-key shows available shortcuts after a 200 ms pause; no extra plugins or special font are required.
 - mini.pairs inserts matching brackets and quotes in insert mode, with no additional dependencies.
 - `Space u c` chooses Default, Everforest, Ayu (including Dark, Light, and Mirage), Vague, or Embark and remembers the selection; fonts are chosen in Kitty.
 - Kitty padding and margins are zero so Neovim fills the terminal's available content area; reload Kitty with `Ctrl-Shift-F5`. See the [appearance guide](docs/appearance.md#fill-the-terminal).
-- `Ctrl-/` in normal mode or terminal input toggles a reusable bottom terminal; `Esc Esc` leaves terminal input.
+- `Ctrl-/` toggles a reusable bottom terminal. While typing in it, `Page Up` and `Page Down` resize it and `Esc Esc` leaves terminal input.
 - Executed `:q` / `:quit` text clears after a successful window or tab close; failed-quit errors remain visible.
 - Space is the shortcut leader; Telescope loads only when invoked.
 - Oil loads at startup to handle directory arguments such as `nvim .`.
 - Gitsigns loads when opening a file or running `:Gitsigns` and attaches to Git-tracked files.
-- Which-key loads just after startup and labels Find, Search / replace, Code, Git hunks, and Appearance.
+- Which-key loads just after startup and labels Find, Search / replace, Code, Markdown, Git hunks, and Appearance.
 - grug-far loads on request, starts with literal matching, and previews changes before the Replace action writes files.
 - Pyright starts for Python buffers and checks while editing; Flake8 checks on buffer entry/save or `Space c l`. Diagnostics appear beside the code.
 - Blink sets up at startup using its Lua matcher; it also completes : commands/arguments, while search and terminal completion remain excluded. Space c c toggles both editor and command suggestions.
@@ -59,11 +63,11 @@ for dependencies and installation checks.
 | File | Purpose |
 | --- | --- |
 | `init.lua` | Startup entry point; loads editor modules, then the plugin manager. |
-| `lua/config/options.lua` | Space leader, true-color rendering, and desktop clipboard sharing. |
+| `lua/config/options.lua` | Space leader, true-color rendering, absolute line numbers with a current-line gutter accent, and desktop clipboard sharing. |
 | `lua/config/keymaps.lua` | General shortcuts, including the theme menu and bottom terminal. |
 | `lua/config/theme.lua` | Default/Everforest/Ayu/Vague/Embark menu, command, and saved selection. |
 | `lua/config/terminal.lua` | Reusable native shell in a bottom split; loads on first toggle. |
-| `lua/config/autocmds.lua` | Clear retained quit-command text after a successful close. |
+| `lua/config/autocmds.lua` | Briefly highlight yanked text and clear retained quit-command text after a successful close. |
 | `lua/config/lazy.lua` | Manager bootstrap and documented minimal behavior. |
 | `lua/config/python.lua` | Python environment lookup, diagnostic display, and native Pyright activation. |
 | `lsp/pyright.lua` | Pyright server command, project roots, basic type checks, interpreter, and gd mapping. |
@@ -72,12 +76,14 @@ for dependencies and installation checks.
 | `lua/plugins/lint.lua` | Python Flake8 adapter, automatic/manual checks, and severity handling. |
 | `lua/plugins/completion.lua` | Blink suggestions, documentation, sources, Lua matcher, and enable/disable toggle. |
 | `lua/plugins/treesitter.lua` | Python/Lua highlighting, separate parser directory, and explicit parser update hook. |
+| `lua/plugins/markdown.lua` | Markdown preview settings, filetype loading, and buffer-local toggle. |
 | `lua/plugins/oil.lua` | Directory editor, confirmation behavior, and parent-directory shortcut. |
 | `lua/plugins/gitsigns.lua` | Git change markers, loading behavior, and buffer-local hunk shortcuts. |
+| `lua/plugins/gitgraph.lua` | Git history graph and its on-demand shortcut. |
 | `lua/plugins/which-key.lua` | Shortcut hints, popup delay, group labels, and plain-text key labels. |
 | `lua/plugins/explorer.lua` | Project file sidebar, Space e toggle, and required bundled helpers. |
 | `lua/plugins/icons.lua` | Standalone icon provider, glyph style, and optional file/extension overrides. |
-| `lua/plugins/statusline.lua` | Lualine mode glyphs, theme-following colors, single bottom bar, and minimal sections. |
+| `lua/plugins/statusline.lua` | Lualine mode glyphs, Git branch and changes, diagnostics, and file details in a theme-following bar. |
 | `lua/plugins/command-line.lua` | Noice top command input, required Nui renderer, bottom search/input formats, and disabled extra interfaces. |
 | `lua/plugins/everforest.lua` | Everforest colorscheme, loaded only when selected. |
 | `lua/plugins/ayu.lua` | Ayu colorschemes and variants, loaded only when selected. |
@@ -91,17 +97,19 @@ for dependencies and installation checks.
 | `docs/python.md` | Python/Pyright/Flake8 installation, environments, diagnostics, controls, and disabling. |
 | `docs/completion.md` | Completion controls, practical example, session toggle, customization, and removal. |
 | `docs/treesitter.md` | Highlighting example, parser/CLI dependencies, inspection commands, installation, and disabling. |
+| `docs/markdown.md` | Markdown preview controls, example, dependencies, and disabling. |
 | `docs/oil.md` | Directory navigation, file editing, confirmation, and removal. |
 | `docs/gitsigns.md` | Git signs, hunk navigation/actions, blame, dependencies, and removal. |
+| `docs/gitgraph.md` | Commit graph usage, loading behavior, dependencies, and removal. |
 | `docs/which-key.md` | Shortcut popup controls, examples, automatic behavior, and removal. |
 | `docs/explorer.md` | File-tree navigation, file operations, dependencies, and removal. |
 | `docs/icons.md` | File icons, font requirements, customization examples, and disabling instructions. |
-| `docs/statusline.md` | Mode icon legend, editing example, dependencies, customization, and disabling instructions. |
+| `docs/statusline.md` | Mode icon legend, Git and file indicators, editing example, dependencies, customization, and disabling instructions. |
 | `docs/appearance.md` | Theme switching, persistence, Kitty fonts and terminal spacing, and disabling instructions. |
 | `docs/terminal.md` | Bottom terminal controls, shell lifecycle, dependencies, and disabling instructions. |
 | `docs/command-line.md` | Floating command input and dropdown, controls, dependencies, quit-text cleanup, and disabling instructions. |
 | `docs/pairs.md` | Bracket/quote controls, examples, limitations, and disabling instructions. |
-| `docs/clipboard.md` | Linux clipboard dependencies, yank/paste controls, examples, and disabling instructions. |
+| `docs/clipboard.md` | Linux clipboard dependencies, yank/paste controls, copied-text highlighting, examples, and disabling instructions. |
 | `docs/features.md` | Feature pitches, manager comparison, and selection status. |
 | `docs/previous-setup.md` | Reference for rebuilding previous features deliberately. |
 | `docs/backup.md` | Backup contents, verification, and recovery. |
@@ -122,7 +130,7 @@ Update this README and the feature menu in the same change as the configuration.
 
 ## Shortcuts
 
-Press these sequences in normal mode. `<leader>` means **Space**.
+Most shortcuts use normal mode. `<leader>` means **Space**.
 
 | Keys | Action |
 | --- | --- |
@@ -135,18 +143,21 @@ Press these sequences in normal mode. `<leader>` means **Space**.
 | `Space s R` | Open visual find/replace for the current file's Git root, or working directory. |
 | `Space c l` | Run Flake8 on the current Python buffer, including unsaved edits. |
 | `Space c c` | Toggle Blink completion across all buffers for this Neovim session. |
+| `Space m p` (Markdown) | Toggle the rendered preview in the current buffer. |
 | `gd` (Python with Pyright) | Go to definition; Ctrl-o returns. |
 | `-` | Open the current file's directory in Oil; inside Oil, go up one level. |
 | `Space e` | Toggle the left file tree at the current file's Git root, or working directory outside Git. |
 | `Space u c` | Choose Default, Everforest, an Ayu variant, Vague, or Embark and remember it across restarts. |
 | `Ctrl-/` | Toggle the bottom terminal; also works directly from terminal input. |
+| `Page Up` / `Page Down` (bottom terminal input) | Grow or shrink the terminal by three rows. |
+| `Space g g` | Open the commit graph for the working directory's Git repository. |
 | `]c` / `[c` | Next/previous Git hunk, including staged changes; native motions in diff windows. |
 | `Space h p` | Preview the Git hunk under the cursor. |
 | `Space h s` | Stage the hunk, or unstage it when only staged changes are under the cursor. |
 | `Space h r` | Reset the hunk's unstaged buffer changes; `u` can undo it. |
 | `Space h b` | Show blame for the current line. |
 
-The Git shortcuts are local to buffers attached to Gitsigns. `Space h s` and
+The hunk shortcuts are local to buffers attached to Gitsigns. `Space h s` and
 `Space h r` also work in visual mode on the selected lines.
 
 For Python, open `example.py` and type `print(missing_name)`. Pyright reports
@@ -205,11 +216,11 @@ to preview the hunk. Move the cursor to close the popup. Use `Space h s` to
 stage it; on that staged hunk, use the same shortcut again to unstage it.
 See the [Gitsigns usage guide](docs/gitsigns.md) for signs, commands, and examples.
 
-To try the statusline, open `nvim init.lua`: **** marks normal mode. Press **i**
-to see the **** pencil, then **Esc** to return; **v** shows the **** selection
-icon, and **Esc** leaves visual mode. The bar follows the focused window and
-your selected theme automatically. It has no separate panel or custom shortcut;
-**:q** closes the file normally. See the [statusline guide](docs/statusline.md).
+To try the statusline, run `nvim init.lua` from this Git worktree. **** marks the
+current branch. Press **o** in normal mode, type `-- Statusline test`, and press
+**Esc** to see the Git line counts update and `[+]` appear beside the filename.
+Press **u** to undo the edit and use **:q** to close the file.
+See the [statusline guide](docs/statusline.md).
 
 To change colors, press **Space u c** (or run `:Theme`), enter **1** for Default,
 **2** for Everforest, **3** for Ayu (follow background), **4** for Ayu Dark,
@@ -230,9 +241,10 @@ area without the added padding and margins. **Ctrl-Shift-F11** toggles Kitty's
 fullscreen mode; **:q** closes Neovim. The reload and fullscreen shortcuts work
 while Neovim is running. See the [spacing guide](docs/appearance.md#fill-the-terminal).
 
-To run a command beside your code, press **Ctrl-/** in normal mode. The terminal
-opens at the bottom, ready for typing; try `pwd`. Press **Ctrl-/** again to hide
-it directly from terminal input, then use the same shortcut to reopen the shell.
+To run a command beside your code, press **Ctrl-/** in normal mode. Try `pwd`,
+then press **Page Up** to make the terminal taller or **Page Down** to give rows
+back to your code. Press **Ctrl-/** again to hide the terminal, then use the same
+shortcut to reopen the shell.
 Press **Esc Esc** quickly to enter normal mode while keeping the terminal visible;
 press **i** to resume shell input. `:BottomTerminal` provides the same toggle.
 See the [terminal guide](docs/terminal.md) for window navigation, shell exit,

@@ -42,6 +42,16 @@ function M.toggle()
     terminal_buffer = vim.api.nvim_get_current_buf()
     -- Hiding the split must preserve running commands and the shell's working directory.
     vim.bo[terminal_buffer].bufhidden = "hide"
+
+    -- Resize this terminal's split by three rows per press without leaving shell input.
+    vim.keymap.set("t", "<PageUp>", "<Cmd>resize +3<CR>", {
+      buffer = terminal_buffer,
+      desc = "Increase bottom terminal height",
+    })
+    vim.keymap.set("t", "<PageDown>", "<Cmd>resize -3<CR>", {
+      buffer = terminal_buffer,
+      desc = "Decrease bottom terminal height",
+    })
   end
 
   -- Focus shell input; Esc Esc (or native Ctrl-\ then Ctrl-n) returns to normal mode.

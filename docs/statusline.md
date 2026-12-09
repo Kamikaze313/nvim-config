@@ -1,8 +1,10 @@
 # Icon statusline with lualine
 
 The selected **nvim-lualine/lualine.nvim** plugin displays one bar across the
-bottom of Neovim: a colored mode icon on the left, the current filename, and
-line:column on the right. Angled ** / ** separators provide the Powerline look.
+bottom of Neovim. The left side shows the mode icon, Git branch, line change
+and diagnostic counts, and filename. The right side shows encoding, line endings,
+filetype, progress, and line:column. Angled ** / ** separators provide the
+Powerline look.
 Colors follow the selected theme. The normal `-- INSERT --` message is hidden
 because the bar already identifies the mode.
 Lualine merges adjacent sections with identical background colors, hiding their
@@ -10,11 +12,21 @@ separator; this can give the built-in Default theme a flatter appearance.
 
 ## Brief usage and icon legend
 
-Restart Neovim, then run `nvim init.lua` from this configuration directory.
-The **** logo indicates normal mode. Press **i**: the icon changes to the ****
-pencil as you enter insert mode. Type a comment, press **Esc**, and the normal
-icon returns; `[+]` beside the filename means the buffer has unsaved changes.
-Run **:w** to save, or undo the example with **u** in normal mode.
+After restarting Neovim, run `nvim init.lua` from this Git worktree. **** shows
+the branch and **** indicates normal mode. Press **o**, type `-- Statusline test`,
+and press **Esc**. The **** pencil shows while you type. After the edit, `[+]`
+marks the unsaved buffer and Gitsigns updates the line counts. Press **u** in
+normal mode to undo the edit.
+
+The branch follows the file's Git worktree and displays a short commit hash
+when HEAD is detached. Gitsigns counts added (`+`), changed (`~`), and removed
+(`-`) lines in tracked files as you edit. The diagnostic labels `E:`, `W:`,
+`I:`, and `H:` count errors, warnings, information, and hints in the current
+buffer. Counts appear when their value is above zero.
+
+On the right, `LF`, `CRLF`, or `CR` describes the line endings. The progress
+field shows `Top`, `Bot`, or a percentage based on the cursor's line. Use `gg`
+and `G` in normal mode to jump between the first and last lines.
 
 | Icon | Mode | Built-in controls |
 | --- | --- | --- |
@@ -42,16 +54,16 @@ built into Neovim; the terminal and theme shortcuts are existing selections.
 ## Dependencies and installation
 
 - Neovim with LuaJIT, lazy.nvim, and Git for installation are already available.
-- Nerd Fonts 3+ glyph support is required for the logo, mode icons, and Powerline
-  separators. Kitty already uses the installed **MonoLisa Nerd Font Mono**, with
+- Nerd Fonts 3+ glyph support is required for the mode icons, branch icon,
+  and Powerline separators. Kitty already uses **MonoLisa Nerd Font Mono**, with
   **0xProto Nerd Font Mono** available for fallback. If symbols show as boxes,
   choose a compatible font with `kitten choose-fonts` in a normal Kitty shell;
   see the [font guide](appearance.md#choose-fonts-in-kitty).
   The Neovim logo uses 0xProto's newer glyph; the remaining selected symbols
   are also present in MonoLisa. Their installed font maps cover every bar icon.
-- Lualine has no required helper plugin for this design. Icons are literal font
-  characters; no devicons provider, compatibility shim, compiler, language server,
-  or additional mini.nvim module is needed.
+- Lualine supplies the branch and reads Neovim's native diagnostics. The live
+  line counts use the existing Gitsigns plugin and its Git executable.
+  [Gitsigns guide](gitsigns.md).
 
 `lua/plugins/statusline.lua` is explicitly imported in `lua/config/lazy.lua`.
 It loads on `VeryLazy` just after startup, after the saved theme has been restored.
@@ -85,7 +97,9 @@ Every selected setting is commented in `lua/plugins/statusline.lua`:
 | `options.globalstatus = true` | Let lualine set `laststatus = 3` for one bar across all splits. |
 | `section_separators`, `component_separators` | Use angled outer section edges and omit extra component dividers. |
 | `sections.lualine_a/c/z` | Mode icon, basename with default file-status markers, and line:column. |
-| Empty `sections.lualine_b/x/y` | Keep the selected minimal layout without lualine's extra default components. |
+| `sections.lualine_b` | Git branch, Gitsigns line counts, and native diagnostics with text labels. |
+| `sections.lualine_x` | File encoding when set, line endings, and filetype as text. |
+| `sections.lualine_y` | Cursor progress through the file. |
 
 For example, change `INSERT = ""` to another supported Nerd Font glyph and
 restart Neovim. To show icon plus text, change the formatter's return expression
@@ -94,6 +108,10 @@ each split, change `globalstatus` to `false` and restart. Comment each changed
 setting's purpose and keep README.md and docs/features.md current.
 
 ## Disable or remove
+
+To hide an individual field, remove its entry from `sections` in
+`lua/plugins/statusline.lua` and restart Neovim. For example, remove `"branch"`
+to hide the branch or the `diff` component to hide the Git line counts.
 
 Remove `{ import = "plugins.statusline" }` from `lua/config/lazy.lua` and restart
 Neovim. This stops lualine and its `showmode` override; Neovim's native statusline
