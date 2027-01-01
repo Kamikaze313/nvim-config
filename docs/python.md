@@ -76,21 +76,26 @@ Syntax (`E999`) and undefined/unbound-name findings (`F821`/`F822`/`F823`) use
 error severity; other findings retain the adapter's warning severity.
 
 Environment lookup prefers an activated **VIRTUAL_ENV**, then the nearest
-project root's **.venv**, then executables on **PATH**. A project marker is one
-of `pyrightconfig.json`, `pyproject.toml`, `setup.py`, `setup.cfg`, `tox.ini`,
+**.venv** found by walking from the project root up through its parent
+directories, then executables on **PATH**. A project marker is one of
+`pyrightconfig.json`, `pyproject.toml`, `setup.py`, `setup.cfg`, `tox.ini`,
 `.flake8`, `requirements.txt`, `Pipfile`, or `.git`. The nearest marker wins.
-The Flake8 helper uses the file's directory when no marker exists; native LSP
-can use cwd for a standalone file. Pyright receives the chosen interpreter's
-`python` path (or `python3` fallback). Flake8 uses the environment's executable
-when installed there, otherwise its PATH installation.
+The upward search matters when a subdirectory has its own marker but shares an
+environment created at a higher level, such as `repo/ex0/pyproject.toml` using
+`repo/.venv`. The Flake8 helper uses the file's directory when no marker
+exists; native LSP can use cwd for a standalone file. Pyright receives the
+chosen interpreter's `python` path (or `python3` fallback). Flake8 uses the
+environment's executable when installed there, otherwise its PATH installation.
 
 For example, create `project/.venv`, install your project's packages there,
 and open a file under a project marker. Pyright can resolve that environment's
 imports; install Flake8 there too if the project needs a particular version or
-Flake8 extension. Alternatively activate the environment before starting Neovim.
-Restart Neovim after changing environments to restart Pyright with the new
-interpreter. For a nonstandard interpreter, set `python.pythonPath` explicitly
-in the server settings and remove/adjust the `before_init` lookup.
+Flake8 extension. With `project/ex0/pyproject.toml` and `project/.venv`, opening
+`project/ex0/main.py` still finds the shared environment by walking upward.
+Alternatively activate the environment before starting Neovim. Restart Neovim
+after changing environments to restart Pyright with the new interpreter. For a
+nonstandard interpreter, set `python.pythonPath` explicitly in the server
+settings and remove/adjust the `before_init` lookup.
 
 ## Dependencies and installation
 

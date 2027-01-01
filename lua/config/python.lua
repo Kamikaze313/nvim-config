@@ -16,15 +16,28 @@ function M.root(bufnr)
 end
 
 function M.executable(name, root)
-  -- Prefer an explicitly activated environment, then the project's conventional .venv.
-  -- Fall back to PATH so globally installed Flake8/Python remain usable.
-  local environments = { vim.env.VIRTUAL_ENV or "", (root or M.root(0)) .. "/.venv" }
+  -- Prefer an explicitly activated environment, then the nearest upward .venv.
+  -- Walking parents matters when a subdirectory has its own project marker but
+  -- shares an environment created at a higher level (for example repo/.venv).
+  local environments = { vim.env.VIRTUAL_ENV or "" }
+  local directory = root or M.root(0)
+  if directory ~= "" then
+    local seen = {}
+    while not seen[directory] do
+      seen[directory] = true
+      table.insert(environments, directory .. "/.venv")
+      local parent = vim.fs.dirname(directory)
+      if parent == directory or parent == "" then break end
+      directory = parent
+    end
+  end
   for _, environment in ipairs(environments) do
     local candidate = environment .. "/bin/" .. name
     if environment ~= "" and vim.fn.executable(candidate) == 1 then
       return candidate
     end
   end
+  -- Fall back to PATH so globally installed Flake8/Python remain usable.
   return vim.fn.exepath(name)
 end
 
